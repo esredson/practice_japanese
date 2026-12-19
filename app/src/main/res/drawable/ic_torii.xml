@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rising sun -->
+    <path android:fillColor="#33F3E9D2"
+        android:pathData="M54,30m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <!-- Kasagi (top beam, slightly curved) -->
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M27,35 Q54,40 81,35 L83,31 Q54,36 25,31 Z" />
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M31,38 L77,38 L77,42 L31,42 Z" />
+    <!-- Gakuzuka (centre post) -->
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M52,42 L56,42 L56,50 L52,50 Z" />
+    <!-- Nuki (lower beam) -->
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M33,50 L75,50 L75,55 L33,55 Z" />
+    <!-- Pillars -->
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M38,42 L44,42 L45,80 L37,80 Z" />
+    <path android:fillColor="#FFF3E9D2"
+        android:pathData="M64,42 L70,42 L71,80 L63,80 Z" />
+</vector>
