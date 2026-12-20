@@ -52,6 +52,7 @@ sealed interface Screen {
 fun DojoApp(store: HistoryStore) {
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var history by remember { mutableStateOf(store.load()) }
+    var boxes by remember { mutableStateOf(store.loadBoxes()) }
     var includeVoiced by remember { mutableStateOf(store.includeVoiced) }
 
     Box(Modifier.fillMaxSize().washiBackground()) {
@@ -73,6 +74,7 @@ fun DojoApp(store: HistoryStore) {
             when (s) {
                 Screen.Home -> HomeScreen(
                     history = history,
+                    boxes = boxes,
                     includeVoiced = includeVoiced,
                     onToggleVoiced = {
                         includeVoiced = it
@@ -81,13 +83,16 @@ fun DojoApp(store: HistoryStore) {
                     onStart = { screen = Screen.Practice },
                     onClearHistory = {
                         store.clear()
+                        boxes = emptyMap()
                         history = emptyList()
                     },
                 )
 
                 Screen.Practice -> PracticeScreen(
+                    store = store,
                     includeVoiced = includeVoiced,
                     onStop = { correct, wrong, durationMs ->
+                        boxes = store.loadBoxes()
                         if (correct + wrong == 0) {
                             screen = Screen.Home // nothing answered: nothing to save
                         } else {

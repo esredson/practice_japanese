@@ -11,7 +11,11 @@ circle around each character, and red hanko seals for your rank.
    You get **✔️ Correct** or **❌ Wrong** (with the right answer).
 3. Tap **止め Stop** to finish. You get a rank based on **correct answers per minute**.
    Sessions under 30 seconds count as 30 seconds.
-4. Each result is saved on the phone and drawn as a chart on the home screen.
+4. Characters are scheduled like flashcards (Leitner boxes): a missed character
+   comes back after 3 other cards and stays frequent until you get it right a few
+   times; characters you know well appear less. Your weak characters are listed
+   on the home screen under **復習 To review**.
+5. Each result is saved on the phone and drawn as a chart on the home screen.
 
 | Rank | Kanji | Correct / min |
 |---|---|---|

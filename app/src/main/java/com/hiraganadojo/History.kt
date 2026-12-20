@@ -75,7 +75,28 @@ class HistoryStore(context: Context) {
         return updated
     }
 
-    fun clear() = save(emptyList())
+    /** Erases sessions and flashcard progress. */
+    fun clear() {
+        save(emptyList())
+        saveBoxes(emptyMap())
+    }
+
+    /** Leitner box per character (key = the hiragana itself). */
+    fun loadBoxes(): Map<String, Int> {
+        val raw = prefs.getString("boxes", null) ?: return emptyMap()
+        return try {
+            val o = JSONObject(raw)
+            o.keys().asSequence().associateWith { o.getInt(it) }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun saveBoxes(boxes: Map<String, Int>) {
+        val o = JSONObject()
+        boxes.forEach { (k, v) -> o.put(k, v) }
+        prefs.edit().putString("boxes", o.toString()).apply()
+    }
 
     private fun save(list: List<Session>) {
         val arr = JSONArray()

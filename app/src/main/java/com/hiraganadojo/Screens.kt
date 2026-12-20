@@ -81,6 +81,7 @@ import kotlin.math.max
 @Composable
 fun HomeScreen(
     history: List<Session>,
+    boxes: Map<String, Int>,
     includeVoiced: Boolean,
     onToggleVoiced: (Boolean) -> Unit,
     onStart: () -> Unit,
@@ -184,6 +185,31 @@ fun HomeScreen(
             Text("Start", fontFamily = Serif, fontSize = 20.sp, letterSpacing = 2.sp)
         }
 
+        // Characters to review (flashcard boxes 0 and 1)
+        val allKana = KanaSet.pool(includeVoiced)
+        val weak = allKana.filter { (boxes[it.char] ?: Deck.NEW_BOX) <= 1 }
+            .sortedBy { boxes[it.char] ?: Deck.NEW_BOX }
+        val mastered = allKana.count { (boxes[it.char] ?: Deck.NEW_BOX) >= Deck.MAX_BOX }
+        if (boxes.isNotEmpty()) {
+            Spacer(Modifier.height(28.dp))
+            Plaque(Modifier.fillMaxWidth()) {
+                SectionTitle("復習", "To review")
+                Spacer(Modifier.height(10.dp))
+                if (weak.isEmpty()) {
+                    Text("No weak characters right now. 見事! (Splendid!)", color = Matcha, fontSize = 14.sp)
+                } else {
+                    Text(
+                        weak.joinToString("  ") { it.char },
+                        fontFamily = Serif, fontSize = 30.sp, color = Shu, lineHeight = 42.sp,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text("These come up more often until you get them right.", color = SumiSoft, fontSize = 13.sp)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("Mastered: $mastered / ${allKana.size}", color = SumiSoft, fontSize = 13.sp)
+            }
+        }
+
         Spacer(Modifier.height(28.dp))
 
         // History
@@ -211,7 +237,7 @@ fun HomeScreen(
             onDismissRequest = { confirmClear = false },
             containerColor = WashiLight,
             title = { Text("Clear all history?", fontFamily = Serif) },
-            text = { Text("Every saved session and your highest rank will be erased. This can't be undone.") },
+            text = { Text("Every saved session, your highest rank and your flashcard progress will be erased. This can't be undone.") },
             confirmButton = {
                 TextButton(onClick = { confirmClear = false; onClearHistory() }) {
                     Text("Clear", color = Shu)
@@ -349,11 +375,12 @@ private data class Feedback(val ok: Boolean, val kana: Kana)
 
 @Composable
 fun PracticeScreen(
+    store: HistoryStore,
     includeVoiced: Boolean,
     onStop: (correct: Int, wrong: Int, durationMs: Long) -> Unit,
 ) {
-    val pool = remember { KanaSet.pool(includeVoiced) }
-    var current by remember { mutableStateOf(KanaSet.next(pool, null)) }
+    val deck = remember { Deck(store, KanaSet.pool(includeVoiced)) }
+    var current by remember { mutableStateOf(deck.next(null)) }
     var answer by remember { mutableStateOf("") }
     var correct by remember { mutableIntStateOf(0) }
     var wrong by remember { mutableIntStateOf(0) }
@@ -378,10 +405,11 @@ fun PracticeScreen(
         if (feedback != null || answer.isBlank()) return
         val ok = current.accepts(answer)
         if (ok) correct++ else wrong++
+        deck.record(current, ok)
         feedback = Feedback(ok, current)
         scope.launch {
             delay(if (ok) 650 else 1700) // a little longer to learn from mistakes
-            current = KanaSet.next(pool, current)
+            current = deck.next(current)
             answer = ""
             feedback = null
         }
